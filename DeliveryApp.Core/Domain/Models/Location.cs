@@ -5,6 +5,9 @@ namespace DeliveryApp.Core.Domain.Models;
 
 public class Location : ValueObject
 {
+    private const int MinX = 1, MaxX = 10;
+    private const int MinY = 1, MaxY = 10;
+
     public int X { get; private set; }
 
     public int Y { get; private set; }
@@ -13,10 +16,10 @@ public class Location : ValueObject
 
     public static Result<Location, Error> Create(int x, int y)
     {
-        if (x < 1 || 10 < x)
-            return GeneralErrors.ValueMustBeBetween(nameof(X), x, 1, 10);
-        if (y < 1 || 10 < y)
-            return GeneralErrors.ValueMustBeBetween(nameof(Y), y, 1, 10);
+        if (x < MinX || MaxX < x)
+            return GeneralErrors.ValueMustBeBetween(nameof(X), x, MinX, MaxX);
+        if (y < MinY || MaxY < y)
+            return GeneralErrors.ValueMustBeBetween(nameof(Y), y, MinY, MaxY);
 
         return new Location { X = x, Y = y };
     }
