@@ -28,9 +28,10 @@ public class OrderDispatcherService : IOrderDispatcherService
         if (courier is null)
             return OrderDispatcherServiceErrors.ThereAreNoSuitableCouriers();
 
-        order.SetAssigned();
-
-        return courier;
+        var result = order.SetAssigned();
+        return result.IsSuccess
+            ? courier
+            : result.Error;
     }
 }
 
