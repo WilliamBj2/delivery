@@ -7,26 +7,22 @@ public class Assignment : Entity<Guid>
 {
     private Assignment() { }
 
-    private Assignment(Guid orderId, Volume volume, Location location)
-    {
-        OrderId = orderId;
-        Volume = volume;
-        Location = location;
-
-        Status = Status.Assigned;
-    }
-
     public Guid OrderId { get; private init; }
 
     public Volume Volume { get; private init; }
 
     public Location Location { get; private init; }
 
-    public Status Status { get; private set; }
+    public Status Status { get; private set; } = Status.Assigned;
 
     public static Result<Assignment, Error> Create(Guid orderId, Volume volume, Location location)
     {
-        return new Assignment(orderId, volume, location);
+        return new Assignment
+        {
+            OrderId = orderId,
+            Volume = volume,
+            Location = location,
+        };
     }
 
     public UnitResult<Error> Complete(Location courierLocation)
