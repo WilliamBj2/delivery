@@ -19,6 +19,7 @@ public class Assignment : Entity<Guid>
     {
         return new Assignment
         {
+            Id = orderId,
             OrderId = orderId,
             Volume = volume,
             Location = location,
@@ -27,13 +28,9 @@ public class Assignment : Entity<Guid>
 
     public UnitResult<Error> Complete(Location courierLocation)
     {
-        var diffX = Math.Abs(Location.X - courierLocation.X);
-        if (diffX > 1)
-            GeneralErrors.ValueMustBeLessOrEqual(nameof(diffX), diffX, 1);
-
-        var diffY = Math.Abs(Location.Y - courierLocation.Y);
-        if (diffY > 1)
-            GeneralErrors.ValueMustBeLessOrEqual(nameof(diffY), diffY, 1);
+        var destination = courierLocation.GetDestination(Location);
+        if (destination > 1)
+            return GeneralErrors.ValueMustBeLessOrEqual(nameof(destination), destination, 1);
 
         Status = Status.Completed;
 
