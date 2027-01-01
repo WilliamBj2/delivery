@@ -7,7 +7,7 @@ public class Assignment : Entity<Guid>
 {
     private Assignment() { }
 
-    private Assignment(Guid orderId, Volume volume, Location location) : base(orderId)
+    private Assignment(Guid orderId, Volume volume, Location location) : base(Guid.CreateVersion7())
     {
         OrderId = orderId;
         Volume = volume;
