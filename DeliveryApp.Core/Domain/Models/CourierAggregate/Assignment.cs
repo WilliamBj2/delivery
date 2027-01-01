@@ -7,6 +7,13 @@ public class Assignment : Entity<Guid>
 {
     private Assignment() { }
 
+    private Assignment(Guid orderId, Volume volume, Location location) : base(orderId)
+    {
+        OrderId = orderId;
+        Volume = volume;
+        Location = location;
+    }
+
     public Guid OrderId { get; private init; }
 
     public Volume Volume { get; private init; }
@@ -17,13 +24,7 @@ public class Assignment : Entity<Guid>
 
     public static Result<Assignment, Error> Create(Guid orderId, Volume volume, Location location)
     {
-        return new Assignment
-        {
-            Id = orderId,
-            OrderId = orderId,
-            Volume = volume,
-            Location = location,
-        };
+        return new Assignment(orderId, volume, location);
     }
 
     public UnitResult<Error> Complete(Location courierLocation)

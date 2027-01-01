@@ -9,6 +9,12 @@ public class Courier : Aggregate<Guid>
 {
     private Courier() { }
 
+    private Courier(string name, Location location) : base(Guid.CreateVersion7())
+    {
+        Name = name;
+        Location = location;
+    }
+
     public string Name { get; private init; }
 
     public Location Location { get; private set; }
@@ -19,14 +25,14 @@ public class Courier : Aggregate<Guid>
 
     public static Result<Courier, Error> Create(string name, Location location)
     {
-        return new Courier { Name = name, Location = location };
+        return new Courier(name, location);
     }
 
     public Result<Assignment, Error> AcceptOrder(Order order)
     {
         var totalVolume = Assignments.Sum(x => x.Volume.Liters);
 
-        if ((totalVolume + order.Volume.Liters) >= MaxVolume.Liters)
+        if ((totalVolume + order.Volume.Liters) > MaxVolume.Liters)
             return CourierErrors
                 .CourierVolumeCapacityExceeded(MaxVolume, order.Volume);
 
@@ -59,6 +65,8 @@ public class Courier : Aggregate<Guid>
         var destination = Location.GetDestination(newLocation);
         if (destination > 1)
             return CourierErrors.InvalidCourierMovement(destination);
+
+        Location = newLocation;
 
         return Result.Success<Error>();
     }
