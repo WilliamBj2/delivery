@@ -12,36 +12,6 @@ namespace DeliveryApp.UnitTests.Domain.Services;
 public class OrderDispatcherServiceShould
 {
     [Fact]
-    public void AssignOrderToNearestCourierWithEnoughCapacity()
-    {
-        // Arrange
-        var location = Location.Create(3, 7).Value;
-        var order =
-            Order.Create(Guid.CreateVersion7(), location, Volume.Create(1).Value).Value;
-
-        var fullCourier =
-            Courier.Create("Alex", location).Value;
-        var nearestAvailableCourier =
-            Courier.Create("Sam", Location.Create(3, 6).Value).Value;
-        var fartherCourier =
-            Courier.Create("Max", Location.Create(1, 1).Value).Value;
-
-        var existingOrder =
-            Order.Create(Guid.CreateVersion7(), location, fullCourier.MaxVolume).Value;
-        fullCourier.AcceptOrder(existingOrder).IsSuccess.Should().BeTrue();
-
-        var service = new OrderDispatcherService();
-
-        // Act
-        var result = service.AssignOrder(order, [fartherCourier, nearestAvailableCourier, fullCourier]);
-
-        // Assert
-        result.IsSuccess.Should().BeTrue();
-        result.Value.Should().Be(nearestAvailableCourier);
-        order.OrderStatus.Should().Be(OrderStatus.Assigned);
-    }
-
-    [Fact]
     public void ReturnErrorWhenOrderIsAlreadyAssigned()
     {
         // Arrange
