@@ -8,6 +8,12 @@ public class Order : Aggregate<Guid>
 {
     private Order() { }
 
+    private Order(Guid id, Location location, Volume volume) : base(id)
+    {
+        Location = location;
+        Volume = volume;
+    }
+
     public Location Location { get; private init; }
 
     public Volume Volume { get; private init; }
@@ -16,7 +22,7 @@ public class Order : Aggregate<Guid>
 
     public static Result<Order, Error> Create(Guid id, Location location, Volume volume)
     {
-        return new Order { Id = id, Location = location, Volume = volume };
+        return new Order(id, location, volume);
     }
 
     public UnitResult<Error> SetAssigned()
