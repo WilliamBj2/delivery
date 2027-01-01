@@ -12,26 +12,21 @@ public class OrderDispatcherService : IOrderDispatcherService
         if (order.OrderStatus != OrderStatus.Created)
             return OrderDispatcherServiceErrors.OrderIsAlreadyAssigned(order.OrderStatus);
 
-        var courier = couriers
-            .Select(
-                x => new
-                {
-                    Courier = x,
-                    Destination = x.Location.GetDestination(order.Location),
-                })
-            .OrderBy(x => x.Destination)
-            .FirstOrDefault(
-                x => x.Courier.AcceptOrder(order).IsSuccess
-            )
-            ?.Courier;
+        var orderedCouriers =
+            couriers.OrderBy(x => x.Location.GetDestination(order.Location));
 
-        if (courier is null)
-            return OrderDispatcherServiceErrors.ThereAreNoSuitableCouriers();
+        foreach (var courier in orderedCouriers)
+        {
+            if (courier.AcceptOrder(order).IsSuccess)
+            {
+                var result = order.SetAssigned();
+                return result.IsSuccess
+                    ? courier
+                    : result.Error;
+            }
+        }
 
-        var result = order.SetAssigned();
-        return result.IsSuccess
-            ? courier
-            : result.Error;
+        return OrderDispatcherServiceErrors.ThereAreNoSuitableCouriers();
     }
 }
 
