@@ -25,8 +25,6 @@ public class CourierShould
             .Location.Should().Be(location);
         courier.Value
             .MaxVolume.Should().Be(Volume.Create(20).Value);
-        courier.Value
-            .Assignments.Should().BeEmpty();
     }
 
     [Theory]
@@ -73,8 +71,6 @@ public class CourierShould
             .Should().BeTrue();
         result.Error
             .Should().Be(CourierErrors.CourierAssignmentNotFound(orderId));
-
-        courier.Assignments.Should().BeEmpty();
     }
 
     public static IEnumerable<object[]> CorrectData =>

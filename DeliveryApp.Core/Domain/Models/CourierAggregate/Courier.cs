@@ -21,43 +21,52 @@ public class Courier : Aggregate<Guid>
 
     public Volume MaxVolume { get; private init; } = Volume.Create(20).Value;
 
-    public List<Assignment> Assignments { get; private init; } = [];
+    private List<Assignment> Assignments { get; } = [];
 
     public static Result<Courier, Error> Create(string name, Location location)
     {
         return new Courier(name, location);
     }
 
-    public Result<Assignment, Error> AcceptOrder(Order order)
+    public UnitResult<Error> CanAcceptOrder(Order order)
     {
+        if (Assignments.Any(x => x.OrderId == order.Id))
+            return CourierErrors
+                .OrderAlreadyAssigned(order.Id);
+
         var totalVolume = Assignments.Sum(x => x.Volume.Liters);
 
-        if ((totalVolume + order.Volume.Liters) > MaxVolume.Liters)
+        if (order.Volume.Liters > MaxVolume.Liters - totalVolume)
             return CourierErrors
                 .CourierVolumeCapacityExceeded(MaxVolume, order.Volume);
 
+        return UnitResult.Success<Error>();
+    }
+
+    public Result<Assignment, Error> AcceptOrder(Order order)
+    {
+        var result = CanAcceptOrder(order);
+        if (result.IsFailure)
+            return result.Error;
+
         var assignment = Assignment.Create(order.Id, order.Volume, order.Location);
         if (assignment.IsSuccess)
-        {
             Assignments.Add(assignment.Value);
-            return assignment;
-        }
-        else
-        {
-            return assignment.Error;
-        }
+
+        return assignment;
     }
 
     public UnitResult<Error> CompleteAssignment(Guid orderId)
     {
-        var assignment = Assignments.FirstOrDefault(x => x.Id == orderId);
+        var assignment = Assignments.FirstOrDefault(x => x.OrderId == orderId);
         if (assignment is null)
             return CourierErrors.CourierAssignmentNotFound(orderId);
 
         var result = assignment.Complete(Location);
-        return result.IsFailure
-            ? result.Error
-            : Result.Success<Error>();
+        if (result.IsSuccess)
+            Assignments.Remove(assignment);
+
+        return result;
     }
 
     public UnitResult<Error> SetLocation(Location newLocation)
@@ -74,11 +83,19 @@ public class Courier : Aggregate<Guid>
 
 public static class CourierErrors
 {
+    public static Error OrderAlreadyAssigned(Guid orderId)
+    {
+        return new Error(
+            $"{nameof(Courier).ToLowerInvariant()}.order.already.assigned",
+            $"The courier already has an assignment for the order with ID '{orderId}'."
+        );
+    }
+
     public static Error CourierVolumeCapacityExceeded(Volume maxVolume, Volume requestedVolume)
     {
         return new Error(
             $"{nameof(Courier).ToLowerInvariant()}.volume.capacity.exceeded",
-            $"Courier's maximum volume capacity ({maxVolume}) is exceeded by requested volume ({requestedVolume})."
+            $"Accepting this order ({requestedVolume.Liters}) would exceed the courier's capacity of {maxVolume.Liters}."
         );
     }
 
