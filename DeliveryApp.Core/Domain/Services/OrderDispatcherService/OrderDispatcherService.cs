@@ -9,20 +9,25 @@ public class OrderDispatcherService : IOrderDispatcherService
 {
     public Result<Courier, Error> AssignOrder(Order order, List<Courier> couriers)
     {
+        if (order is null)
+            throw new OrderDispatcherServiceException($"Cannot assign an order because '{nameof(order)}' is null.");
+
         if (order.OrderStatus != OrderStatus.Created)
             return OrderDispatcherServiceErrors.OrderIsAlreadyAssigned(order.OrderStatus);
 
-        var orderedCouriers =
-            couriers.OrderBy(x => x.Location.GetDestination(order.Location));
-
-        foreach (var courier in orderedCouriers)
+        if (couriers is { Count: > 0 })
         {
-            if (courier.AcceptOrder(order).IsSuccess)
+            var orderedCouriers = couriers.OrderBy(x => x.Location.GetDestination(order.Location));
+
+            foreach (var courier in orderedCouriers)
             {
-                var result = order.SetAssigned();
-                return result.IsSuccess
-                    ? courier
-                    : result.Error;
+                if (courier.AcceptOrder(order).IsSuccess)
+                {
+                    var result = order.SetAssigned();
+                    return result.IsSuccess
+                        ? courier
+                        : result.Error;
+                }
             }
         }
 
@@ -36,13 +41,15 @@ public static class OrderDispatcherServiceErrors
     {
         return new Error(
             $"{nameof(OrderDispatcherService).ToLowerInvariant()}.order.already.assigned",
-            $"Order with status \"{orderStatus.Name}\" cannot be assigned to a courier.");
+            $"Cannot assign an order with status '{orderStatus.Name}'. The required status is '{OrderStatus.Created.Name}'.");
     }
 
     public static Error ThereAreNoSuitableCouriers()
     {
         return new Error(
             $"{nameof(OrderDispatcherService).ToLowerInvariant()}.no.suitable.couriers",
-            "No suitable courier was found to accept the order.");
+            "No courier can accept this order.");
     }
 }
+
+public class OrderDispatcherServiceException(string message) : Exception(message);

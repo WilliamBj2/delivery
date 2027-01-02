@@ -17,7 +17,7 @@ public class OrderDispatcherServiceShould
         // Arrange
         var location = Location.Create(3, 7).Value;
         var order =
-            Order.Create(Guid.CreateVersion7(), location, Volume.Create(1).Value).Value;
+            Order.Create(Guid.CreateVersion7(), Volume.Create(1).Value, location).Value;
 
         var firstCourier =
             Courier.Create("Alex", location).Value;
@@ -45,7 +45,7 @@ public class OrderDispatcherServiceShould
         // Arrange
         var location = Location.Create(3, 7).Value;
         var order =
-            Order.Create(Guid.CreateVersion7(), location, Volume.Create(21).Value).Value;
+            Order.Create(Guid.CreateVersion7(), Volume.Create(21).Value, location).Value;
 
         var couriers = new List<Courier>();
 
