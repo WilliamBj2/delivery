@@ -10,10 +10,10 @@ namespace DeliveryApp.UnitTests.Domain.Models.OrderAggregate;
 public class OrderShould
 {
     [Theory, MemberData(nameof(CorrectData))]
-    public void BeCorrectWhenParamsAreCorrectOnCreated(Guid id, Location location, Volume volume)
+    public void BeCorrectWhenParamsAreCorrectOnCreated(Guid id, Volume volume, Location location)
     {
         // Act
-        var order = Order.Create(id, location, volume);
+        var order = Order.Create(id, volume, location);
 
         // Assert
         order.IsSuccess.Should().BeTrue();
@@ -28,11 +28,23 @@ public class OrderShould
             .OrderStatus.Should().Be(OrderStatus.Created);
     }
 
+    [Theory, MemberData(nameof(InvalidData))]
+    public void ThrowWhenCreatedWithInvalidArguments(Guid id, Volume volume, Location location)
+    {
+        // Act
+        Action create = () => Order.Create(id, volume, location);
+
+        // Assert
+        create.Should().Throw<OrderException>()
+            .Which.Message
+            .Should().ContainEquivalentOf(nameof(Order));
+    }
+
     [Fact]
     public void BeAssignedWhenStatusIsCreated()
     {
         // Arrange
-        var order = Order.Create(Guid.CreateVersion7(), Location.Create(3, 7).Value, Volume.Create(1).Value).Value;
+        var order = Order.Create(Guid.CreateVersion7(), Volume.Create(1).Value, Location.Create(3, 7).Value).Value;
 
         // Act
         var result = order.SetAssigned();
@@ -47,7 +59,7 @@ public class OrderShould
     public void BeCompletedWhenStatusIsAssigned()
     {
         // Arrange
-        var order = Order.Create(Guid.CreateVersion7(), Location.Create(3, 7).Value, Volume.Create(1).Value).Value;
+        var order = Order.Create(Guid.CreateVersion7(), Volume.Create(1).Value, Location.Create(3, 7).Value).Value;
 
         order.SetAssigned();
 
@@ -62,7 +74,14 @@ public class OrderShould
 
     public static IEnumerable<object[]> CorrectData =>
         [
-            [Guid.CreateVersion7(), Location.Create(1, 1).Value, Volume.Create(1).Value],
-            [Guid.CreateVersion7(), Location.Create(10, 10).Value, Volume.Create(100).Value],
+            [Guid.CreateVersion7(), Volume.Create(1).Value, Location.Create(1, 1).Value],
+            [Guid.CreateVersion7(), Volume.Create(100).Value, Location.Create(10, 10).Value],
+        ];
+
+    public static IEnumerable<object[]> InvalidData =>
+        [
+            [Guid.Empty, Volume.Create(1).Value, Location.Create(1, 1).Value],
+            [Guid.CreateVersion7(), null, Location.Create(1, 1).Value],
+            [Guid.CreateVersion7(), Volume.Create(1).Value, null],
         ];
 }
