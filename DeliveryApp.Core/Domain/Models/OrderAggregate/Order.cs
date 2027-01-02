@@ -8,10 +8,10 @@ public class Order : Aggregate<Guid>
 {
     private Order() { }
 
-    private Order(Guid id, Location location, Volume volume) : base(id)
+    private Order(Guid id, Volume volume, Location location) : base(id)
     {
-        Location = location;
         Volume = volume;
+        Location = location;
     }
 
     public Location Location { get; private init; }
@@ -20,9 +20,16 @@ public class Order : Aggregate<Guid>
 
     public OrderStatus OrderStatus { get; private set; } = OrderStatus.Created;
 
-    public static Result<Order, Error> Create(Guid id, Location location, Volume volume)
+    public static Result<Order, Error> Create(Guid id, Volume volume, Location location)
     {
-        return new Order(id, location, volume);
+        if (id == Guid.Empty)
+            throw new OrderException($"Cannot create an order because '{nameof(id)}' is empty.");
+        if (volume is null)
+            throw new OrderException($"Cannot create an order because '{nameof(volume)}' is null.");
+        if (location is null)
+            throw new OrderException($"Cannot create an order because '{nameof(location)}' is null.");
+
+        return new Order(id, volume, location);
     }
 
     public UnitResult<Error> SetAssigned()
@@ -60,3 +67,5 @@ public static class OrderErrors
         );
     }
 }
+
+public class OrderException(string message) : Exception(message);
